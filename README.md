@@ -1,44 +1,34 @@
-# Супер сжатие файлов
+![Архиватор TAR](docs/cover.svg)
 
-Утилита `super_compress.py` делает сильное сжатие файлов/папок в tar-архив.
+# Архиватор TAR
 
-По умолчанию используется режим `auto`:
-1. `zstd` (если установлен),
-2. иначе `xz`,
-3. иначе `gzip`.
+Консольная упаковка файлов и каталогов в TAR с выбором Zstandard, XZ или gzip.
 
-## Запуск
+[Исходный код](super_compress.py) · [Скачать ZIP](https://github.com/nikita8334750/tar-compressor/archive/refs/heads/main.zip) · [Каталог проектов](https://github.com/nikita8334750/project-lab)
+
+## Первый архив
+
+Понадобятся Python 3, GNU tar и хотя бы один из инструментов `zstd`, `xz` или `gzip` в PATH. В Windows можно использовать WSL.
 
 ```bash
-./super_compress.py <файл_или_папка> [другие_пути...] -o backup
+python3 super_compress.py ./project -o backup
 ```
 
-Скрипт сам добавит расширение:
-- `.tar.zst` для `zstd`
-- `.tar.xz` для `xz`
-- `.tar.gz` для `gzip`
+В режиме `auto` программа выбирает первый доступный компрессор в порядке, указанном ниже. Расширение добавляется автоматически.
 
-## Параметры
-
-- `inputs` — один или несколько файлов/папок.
-- `-o, --output` — путь для выходного файла.
-- `-m, --method` — `auto | zstd | xz | gzip`.
-- `-l, --level` — уровень сжатия:
-  - `1..22` для `zstd`
-  - `0..9` для `xz/gzip`
+| Метод | Расширение | Уровень сжатия |
+| --- | --- | --- |
+| Zstandard | `.tar.zst` | 1–22 |
+| XZ | `.tar.xz` | 0–9 |
+| gzip | `.tar.gz` | 0–9 |
 
 ## Примеры
 
+Упаковать несколько каталогов с помощью XZ и проверить список файлов в архиве.
+
 ```bash
-./super_compress.py ./project -o project_backup
-./super_compress.py logs app.db -o archive -m zstd -l 22
-./super_compress.py ./data -o data_pack -m xz -l 9
+python3 super_compress.py ./docs ./src -o release -m xz -l 6
+tar -tf release.tar.xz
 ```
 
-## Требования
-
-- `python3`
-- `tar`
-- Для метода `zstd`: бинарник `zstd`
-- Для метода `xz`: бинарник `xz`
-- Для метода `gzip`: бинарник `gzip`
+Для просмотра параметров выполните `python3 super_compress.py --help`. Выбирайте новое имя архива за пределами входных каталогов, чтобы сохранить предыдущие копии.
