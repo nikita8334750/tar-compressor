@@ -6,15 +6,26 @@
 
 [Исходный код](super_compress.py) · [Скачать ZIP](https://github.com/nikita8334750/tar-compressor/archive/refs/heads/main.zip) · [Каталог проектов](https://github.com/nikita8334750/project-lab)
 
+[![CI](https://github.com/nikita8334750/tar-compressor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nikita8334750/tar-compressor/actions/workflows/ci.yml) · [MIT](LICENSE) · [Релизы](https://github.com/nikita8334750/tar-compressor/releases)
+
+## Как это работает
+
+```mermaid
+flowchart LR
+    A["Каталог"] --> B["TAR"] --> C["сжатие"] --> D["проверка содержимого"]
+```
+
+Тест создаёт файл, упаковывает его двумя способами и сравнивает распакованные байты с оригиналом. Повторная запись поверх архива отклоняется.
+
 ## Первый архив
 
-Понадобятся Python 3, GNU tar и хотя бы один из инструментов `zstd`, `xz` или `gzip` в PATH. В Windows можно использовать WSL.
+Для gzip и XZ достаточно Python 3.10+ со стандартными модулями gzip и lzma. Для Zstandard дополнительно нужны GNU tar и zstd в PATH.
 
 ```bash
 python3 super_compress.py ./project -o backup
 ```
 
-В режиме `auto` программа выбирает первый доступный компрессор в порядке, указанном ниже. Расширение добавляется автоматически.
+В режиме `auto` программа выбирает zstd или xz при наличии соответствующей команды в PATH. В остальных случаях используется gzip. Расширение добавляется автоматически.
 
 | Метод | Расширение | Уровень сжатия |
 | --- | --- | --- |
