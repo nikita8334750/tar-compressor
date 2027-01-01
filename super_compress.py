@@ -7,6 +7,7 @@ Creates tar archives with high-compression algorithms.
 from __future__ import annotations
 
 import argparse
+import tarfile
 import shlex
 import shutil
 import subprocess
@@ -77,14 +78,21 @@ def make_archive(inputs: list[str], output: str, method: str, level: int) -> Non
     output_path = Path(output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
+    if output_path.exists():
+        raise FileExistsError(f"Output already exists: {output}")
+    for item in inputs:
+        if output_path.resolve().is_relative_to(Path(item).resolve()):
+            raise ValueError("Choose an output outside the input directory")
     if method == "zstd":
-        cmd = ["tar", f"--use-compress-program=zstd -{level} --long=31", "-cf", output, *inputs]
-    elif method == "xz":
-        cmd = ["tar", f"-I", f"xz -{level}", "-cf", output, *inputs]
-    else:
-        cmd = ["tar", f"-I", f"gzip -{level}", "-cf", output, *inputs]
+        cmd = ["tar", f"--use-compress-program=zstd -{level} --long=31", "-cf", output, "--", *inputs]
+        subprocess.run(cmd, check=True)
+        return
 
-    subprocess.run(cmd, check=True)
+    options = {"preset": level} if method == "xz" else {"compresslevel": level}
+    with tarfile.open(output, "x:" + ("xz" if method == "xz" else "gz"), **options) as archive:
+        for item in inputs:
+            path = Path(item)
+            archive.add(path, arcname=path.name if path.is_absolute() else item)
 
 
 def main() -> int:
